@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Small Promise</title>
+    <style>
+        /* --- Typography & Reset --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            perspective: 1500px; /* Essential for 3D effect */
+        }
+
+        /* --- Ambient Background --- */
+        .ambient-light {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.8), transparent 70%);
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: -1;
+            animation: breathe 8s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        /* --- The Card Container --- */
+        .card-container {
+            width: 320px;
+            height: 480px;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.1s; /* Quick response for mouse tilt */
+        }
+
+        /* --- The Card Wrapper (Handles the flip) --- */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Elastic ease */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-radius: 20px;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* --- Common Face Styles --- */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Hides the back when facing away */
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            /* Glassmorphism Effect */
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+
+        /* --- Front Face --- */
+        .card-front {
+            z-index: 2;
+        }
+
+        .seal {
+            width: 60px;
+            height: 60px;
+            border: 1px solid #888;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .seal svg {
+            width: 24px;
+            fill: #555;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .sub-text {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #636e72;
+            margin-top: 40px;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* --- Back Face --- */
+        .card-back {
+            transform: rotateY(180deg);
+            align-items: flex-start; /* Left align text */
+            text-align: left;
+            background: rgba(255, 255, 255, 0.85); /* Slightly more opaque for readability */
+        }
+
+        .item-list {
+            width: 100%;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 15px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .item span:first-child {
+            font-weight: 500;
+            color: #2d3436;
+        }
+
+        .quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.2rem;
+            line-height: 1.4;
+            color: #2d3436;
+            margin-top: 10px;
+        }
+
+        .sign-off {
+            margin-top: auto;
+            font-size: 0.8rem;
+            color: #888;
+            align-self: center;
+        }
+
+        /* --- Decorative Elements --- */
+        .noise {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            pointer-events: none;
+            z-index: 10;
+        }
+
+    </style>
+</head>
+<body>
+
+   <body>
+
+    <div class="ambient-light"></div>
+    <div class="noise"></div>
+
+    <div class="card-container" id="container">
+        <div class="card" id="card">
+            
+            <div class="card-face card-front">
+                <div class="seal">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,8C10.5,8 9.5,9 8.5,10.5C7.5,12 6.5,13 5,13C3.5,13 2.5,12 2.5,10.5C2.5,9 3.5,8 5,8C6,8 7,8.5 7.5,9L9,7.5C8,6.5 6.5,6 5,6C2,6 0.5,8 0.5,10.5C0.5,13 2,15 5,15C6.5,15 7.5,14 8.5,12.5C9.5,11 10.5,10 12,10C13.5,10 14.5,11 14.5,12.5C14.5,14 13.5,15 12,15C11,15 10,14.5 9.5,14L8,15.5C9,16.5 10.5,17 12,17C15,17 16.5,15 16.5,12.5C16.5,10 15,8 12,8Z"/>
+                    </svg>
+                </div>
+                <h1>A Small Promise</h1>
+                <p style="font-family: 'Cormorant Garamond'; font-size: 1.15rem; color: #555; margin-top:5px; font-style: italic;">
+                    For you
+                </p>
+                <div class="sub-text">Click to Unfold</div>
+            </div>
+
+            <div class="card-face card-back">
+                <div class="item-list">
+                    <div class="item"><span>Status</span> <span style="color:#2ecc71">Unconditional</span></div>
+                    <div class="item"><span>Timeline</span> <span>Infinite</span></div>
+                    <div class="item"><span>Pressure</span> <span>0%</span></div>
+                </div>
+
+                <div class="quote main-message">
+                    "Orbit at your own pace.<br>
+                    The center holds. Time is not a countdown here.
+                    Heal at the speed of your own breath."
+                </div>
+
+                <div class="secondary-message">
+                    Take your time<br> 
+                    I'll be here forever -- calmly
+                </div>
+
+                <div class="sign-off">I am remaining.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        /* Add this inside your existing <style> tag */
+        
+        .main-message {
+            font-size: 1.4rem;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #2d3436;
+            animation: textBreathe 6s ease-in-out infinite;
+        }
+
+        .secondary-message {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            line-height: 1.6;
+            color: #636e72;
+        }
+
+        @keyframes textBreathe {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+    </style>
+    
+    <script>
+        const container = document.getElementById('container');
+        const card = document.getElementById('card');
+
+        container.addEventListener('click', () => {
+            card.classList.toggle('flipped');
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 768) return;
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            container.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            container.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+    </script>
+</body>
+</body>
+</html>
